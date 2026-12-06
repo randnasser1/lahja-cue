@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arabculture-eval"
+version = "0.1.0"
+description = "Does an Arabic dialect work as a cultural cue for LLMs? Dataset tools and evaluation harness."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Rand Mansour"}]
+dependencies = [
+    "tomli>=2; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+hf = ["torch", "transformers>=4.44", "accelerate", "bitsandbytes; platform_system == 'Linux'"]
+dev = ["pytest>=8", "jsonschema>=4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

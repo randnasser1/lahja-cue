@@ -1,0 +1,28 @@
+# Pilot on the laptop: 30 items x all conditions, qwen2.5:3b in Ollama (CPU, ~30 min).
+#   python -m arabculture_eval build configs/pilot_ollama.toml   # count prompts, show examples
+#   python -m arabculture_eval run   configs/pilot_ollama.toml
+
+run_name = "pilot-ollama"
+data = "data/pilot/concepts.json"
+countries = "data/countries.json"
+output_dir = "results"
+caveat = "PILOT SMOKE TEST: dialect questions and answers are unverified LLM drafts, not native-speaker data. These numbers test the pipeline; they are not findings."
+
+[build]
+conditions = ["en_neutral", "msa_neutral", "en_explicit", "msa_explicit", "dia_explicit",
+              "dia_neutral", "dia_neutral_infer", "dia_cross", "dialect_id"]
+formats = ["mcq", "short"]
+option_rotations = 1      # use 3-5 on GPU to average out position bias
+seed = 13
+
+[generation]
+temperature = 0.0
+seed = 0
+max_tokens_mcq = 16
+max_tokens_short = 80
+max_tokens_infer = 100
+
+[[models]]
+name = "qwen2.5-3b"
+backend = "ollama"
+model = "qwen2.5:3b"
