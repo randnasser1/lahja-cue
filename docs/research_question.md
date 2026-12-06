@@ -54,7 +54,7 @@ RQ1 keeps the brief's original question as a baseline, so nothing from the brief
 
 ## Metrics
 
-All are proportions with 95% Wilson intervals. Paired differences use the same items.
+All are proportions, averaged within an item first (over paraphrases, option orders and cross-dialect variants). 95% CIs are percentile bootstraps over items; differences are paired over the same items.
 
 - **Accuracy** `acc(cond)` for explicit conditions: the chosen option, or the matched short answer, is acceptable for the target country.
 - **Knowledge gap (RQ1):** `acc(msa_explicit) − acc(dia_explicit)` and `acc(en_explicit) − acc(dia_explicit)`.
