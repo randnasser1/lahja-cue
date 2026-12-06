@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# model outputs: large, and pilot outputs are smoke tests, not results
+results/
+
+# annotator spreadsheets with names before anonymisation
+annotation/raw/
+
+.env
+.ipynb_checkpoints/
