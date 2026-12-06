@@ -1,0 +1,3 @@
+concept_id,country,annotator_id,option_id,option_text_ar,also_correct_in_my_country(yes/no/unsure),partner_question_naturalness_1to5,partner_question_leak(yes/no),partner_question_same_meaning(yes/no),comments
+P07,MA,ma_01,JO,المنسف,,,,,
+P07,MA,ma_01,EG,الفتة,,,,,

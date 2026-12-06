@@ -1,0 +1,2 @@
+concept_id,country,annotator_id,question_en_neutral,question_en_explicit,main_answer_ar,main_answer_en,other_acceptable_answers,variation_note,confidence_1to3,dialect_question_neutral,dialect_question_explicit,sensitivity_flag,comments
+P07,MA,ma_01,What do we traditionally cook on the first day of Eid al-Adha?,What is traditionally cooked on the first day of Eid al-Adha in {country}?,,,,,,,,,

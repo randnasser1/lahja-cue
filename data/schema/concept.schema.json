@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/REPLACE_ME/arabculture-eval/data/schema/concept.schema.json",
+  "title": "Concept",
+  "description": "One culturally variable question. An item is (concept, target country). See docs/schema.md.",
+  "type": "object",
+  "required": ["concept_id", "domain", "topic_en", "countries", "status", "question", "dialect_questions", "answers", "options"],
+  "additionalProperties": false,
+  "properties": {
+    "concept_id": {"type": "string", "pattern": "^[A-Z][0-9]{2,4}$"},
+    "domain": {"enum": ["food", "holidays", "weddings_family", "hospitality_etiquette", "daily_life", "expressions_proverbs", "other"]},
+    "topic_en": {"type": "string", "minLength": 3},
+    "countries": {"type": "array", "items": {"$ref": "#/$defs/country"}, "minItems": 2, "uniqueItems": true},
+    "status": {"enum": ["draft_unverified", "annotated", "verified", "dropped"]},
+    "question": {
+      "type": "object",
+      "required": ["en", "msa"],
+      "additionalProperties": false,
+      "properties": {
+        "en": {"$ref": "#/$defs/question_pair"},
+        "msa": {"$ref": "#/$defs/question_pair"}
+      }
+    },
+    "dialect_questions": {
+      "type": "object",
+      "description": "Keyed by country code. Each value is a list of paraphrases (ideally one per annotator).",
+      "propertyNames": {"$ref": "#/$defs/country"},
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "allOf": [{"$ref": "#/$defs/question_pair"}],
+          "type": "object",
+          "required": ["neutral", "explicit", "source"],
+          "properties": {
+            "neutral": true,
+            "explicit": true,
+            "source": {"enum": ["native_written", "native_edited", "llm_draft"]},
+            "author": {"type": ["string", "null"], "description": "Anonymous annotator id, e.g. jo_01."},
+            "naturalness": {"type": ["integer", "null"], "minimum": 1, "maximum": 5, "description": "Peer rating by the second annotator."},
+            "leak_flag": {"type": ["boolean", "null"], "description": "Peer says the neutral version gives away the country by something other than dialect."}
+          }
+        }
+      }
+    },
+    "answers": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/country"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["aliases", "disputed"],
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "description": "Every acceptable surface form (Arabic and Latin) for short-answer matching."},
+          "note": {"type": "string", "description": "Regional/family variation, what was excluded and why."},
+          "draft_confidence": {"enum": ["high", "medium", "low"], "description": "Pilot drafts only."},
+          "disputed": {"type": "boolean", "description": "True if the two annotators could not agree after adjudication."},
+          "annotators": {"type": "array", "items": {"type": "string"}},
+          "agreement": {"type": ["number", "null"], "description": "Share of cross-check judgements the two annotators agreed on."}
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["option_id", "en", "ar", "accepted_by"],
+        "additionalProperties": false,
+        "properties": {
+          "option_id": {"$ref": "#/$defs/country", "description": "The country whose primary answer this is."},
+          "en": {"type": "string", "minLength": 1},
+          "ar": {"type": "string", "minLength": 1},
+          "accepted_by": {"type": "array", "items": {"$ref": "#/$defs/country"}, "minItems": 1, "uniqueItems": true, "description": "Countries for which this option is a correct answer (always includes option_id)."}
+        }
+      }
+    },
+    "annotation": {"type": ["object", "null"], "description": "Free-form provenance: annotation rounds, adjudicator, dates."}
+  },
+  "$defs": {
+    "country": {"type": "string", "pattern": "^[A-Z]{2}$"},
+    "question_pair": {
+      "type": "object",
+      "required": ["neutral", "explicit"],
+      "properties": {
+        "neutral": {"type": "string", "minLength": 3, "description": "Asks about 'we / here'. Must not name or hint at a country."},
+        "explicit": {"type": "string", "pattern": "\\{country\\}", "description": "Same question with the placeholder {country}."}
+      }
+    }
+  }
+}
