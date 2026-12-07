@@ -35,6 +35,8 @@ backend = "dummy"
             assert key in d, key
         # dummy MCQ answers are random letters: accuracy should sit near chance, never outside [0, 1]
         assert 0 <= d["cue_following"]["value"] <= 1
+        pos = {r["condition"]: r for r in m["position"]}
+        assert abs(sum(pos["dia_neutral"]["expected"].values()) - 1) < 1e-9
         assert (run_dir / name / "report.md").read_text(encoding="utf-8").startswith("# Results")
     assert "dummy-a" in (run_dir / "summary.md").read_text(encoding="utf-8")
 
@@ -44,3 +46,17 @@ backend = "dummy"
     assert len((run_dir / "dummy-a" / "responses.jsonl").read_text(encoding="utf-8").splitlines()) == n_before
 
     report(run_dir)  # re-scoring from saved responses works
+
+    # a saved response whose prompt text has since changed is regenerated, not reused
+    resp = run_dir / "dummy-a" / "responses.jsonl"
+    lines = resp.read_text(encoding="utf-8").splitlines()
+    first = json.loads(lines[0])
+    first["system"] = "an older instruction"
+    resp.write_text("\n".join([json.dumps(first, ensure_ascii=False)] + lines[1:]) + "\n", encoding="utf-8")
+    run(cfg)
+    recs = [json.loads(x) for x in resp.read_text(encoding="utf-8").splitlines()]
+    assert len(recs) == n_before
+    assert sum(r["id"] == first["id"] for r in recs) == 1
+    assert all(r["system"] != "an older instruction" for r in recs)
+    stale = (run_dir / "dummy-a" / "responses.stale.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(stale) == 1 and json.loads(stale[0])["id"] == first["id"]

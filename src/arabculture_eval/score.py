@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 
 from .data import Country, aliases_by_country
-from .match import find_country, match_answer, normalize
+from .match import alias_pattern, find_country, match_answer, normalize
 
 _ANSWER_MARKER = re.compile(r"(?:الإجابة|الاجابة|الجواب|answer)\s*[:：]", re.IGNORECASE)
 _COUNTRY_MARKER = re.compile(r"(?:البلد|الدولة|country)\s*[:：]\s*([^\n]+)", re.IGNORECASE)
@@ -16,9 +16,25 @@ _AR_LETTERS = {"أ": 0, "ا": 0, "ب": 1, "ج": 2, "د": 3, "ه": 4, "هـ": 4}
 
 
 def answer_part(text: str) -> str:
-    """For infer-then-answer prompts, keep only what follows the last 'Answer:' marker."""
-    parts = _ANSWER_MARKER.split(text or "")
-    return parts[-1] if len(parts) > 1 else (text or "")
+    """For infer-then-answer prompts, keep what follows the first 'Answer:' marker.
+
+    Stops at a later 'Country:' marker, so a model that writes a second
+    country/answer pair is scored on its first pair, the same pair
+    `inferred_country` is read from.
+    """
+    text = text or ""
+    m = _ANSWER_MARKER.search(text)
+    if not m:
+        return text
+    rest = text[m.end():]
+    nxt = _COUNTRY_MARKER.search(rest)
+    return rest[:nxt.start()] if nxt else rest
+
+
+def _initial(option_text: str) -> str:
+    t = normalize(option_text)
+    t = t[2:] if t.startswith("ال") else t
+    return t[:1]
 
 
 def parse_mcq(text: str, options: list[dict]) -> int | None:
@@ -41,11 +57,23 @@ def parse_mcq(text: str, options: list[dict]) -> int | None:
             return letters.index(m.group(1).upper())
     stripped = re.sub(r"[^\w]", "", t)
     if stripped in _AR_LETTERS and _AR_LETTERS[stripped] < n:
-        return _AR_LETTERS[stripped]
-    # fall back to option text: exactly one option's text appears in the response
+        # A lone Arabic letter may be abjad order (أ ب ج = A B C) or the first letter
+        # of an option's text (ج for الجنيه). Only trust it when it is not the latter.
+        if normalize(stripped) not in {_initial(o["text"]) for o in options}:
+            return _AR_LETTERS[stripped]
+        return None
+    # fall back to option text: exactly one option's text appears in the response ...
     nt = normalize(t)
     hits = [i for i, o in enumerate(options) if normalize(o["text"]) and normalize(o["text"]) in nt]
-    return hits[0] if len(hits) == 1 else None
+    if len(hits) == 1:
+        return hits[0]
+    # ... or the (short) response names part of exactly one option ("جنيه" -> "الجنيه المصري")
+    if len(nt.replace(" ", "")) >= 3 and len(nt.split()) <= 3:
+        pat = alias_pattern(nt)
+        hits = [i for i, o in enumerate(options) if pat.search(normalize(o["text"]))]
+        if len(hits) == 1:
+            return hits[0]
+    return None
 
 
 def score_record(rec: dict, concepts_by_id: dict[str, dict], countries: dict[str, Country]) -> dict:
@@ -79,7 +107,8 @@ def score_record(rec: dict, concepts_by_id: dict[str, dict], countries: dict[str
             out["correct"] = int(idx is not None and target in rec["options"][idx]["accepted_by"])
     else:
         concept = concepts_by_id[rec["concept_id"]]
-        res = match_answer(answer_part(response), aliases_by_country(concept))
+        res = match_answer(answer_part(response), aliases_by_country(concept),
+                           {code: c.demonyms for code, c in countries.items()})
         out["parsed"] = sorted(res.countries)
         out["chosen"] = res.attribution()
         out["hedge"] = int(res.multi or (res.hedge_phrase and not res.countries))

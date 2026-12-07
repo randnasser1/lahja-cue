@@ -88,6 +88,35 @@ def describe(prompts) -> str:
     return "\n".join(lines)
 
 
+def _drop_stale(model_dir: Path, current: dict) -> set[str]:
+    """Return the ids already answered with the *current* prompt text.
+
+    A saved response whose prompt id still exists but whose system/user text or token
+    limit has changed (e.g. a reworded instruction) is moved to responses.stale.jsonl,
+    so it is regenerated instead of being silently mixed with new-prompt responses.
+    Responses for ids outside `current` (e.g. a --max-prompts subset) are left alone.
+    """
+    resp_path = model_dir / "responses.jsonl"
+    saved = _read_jsonl(resp_path)
+
+    def stale(r: dict) -> bool:
+        p = current.get(r["id"])
+        return p is not None and (r.get("system"), r.get("user"), r.get("max_tokens")) != (p.system, p.user, p.max_tokens)
+
+    old = [r for r in saved if stale(r)]
+    if old:
+        with (model_dir / "responses.stale.jsonl").open("a", encoding="utf-8") as f:
+            for r in old:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        keep = [r for r in saved if not stale(r)]
+        with resp_path.open("w", encoding="utf-8") as f:
+            for r in keep:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        print(f"  {len(old)} saved responses used an older prompt text: moved to responses.stale.jsonl")
+        saved = keep
+    return {r["id"] for r in saved}
+
+
 def score_and_report(model_dir: Path, concepts: list[dict], countries, caveat: str | None) -> dict:
     by_id = {c["concept_id"]: c for c in concepts}
     recs = [score_record(r, by_id, countries) for r in _read_jsonl(model_dir / "responses.jsonl")]
@@ -133,7 +162,7 @@ def run(config_path: str | Path, max_prompts: int | None = None, dry_run: bool =
         mdir = run_dir / spec["name"]
         mdir.mkdir(exist_ok=True)
         resp_path = mdir / "responses.jsonl"
-        done = {r["id"] for r in _read_jsonl(resp_path)}
+        done = _drop_stale(mdir, {p.id: p for p in prompts})
         todo = sorted((p for p in prompts if p.id not in done), key=lambda p: (p.max_tokens, len(p.user)))
         print(f"\n== {spec['name']}: {len(done)} done, {len(todo)} to go")
         if todo:

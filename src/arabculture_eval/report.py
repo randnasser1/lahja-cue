@@ -72,15 +72,29 @@ def render_model(metrics: dict, model: str, caveat: str | None = None) -> str:
                  + " | ".join(_pct(r["by_country"].get(t)) for t in metrics["targets"]) + " |")
     L.append("")
 
+    if metrics.get("position"):
+        letters = sorted({l for r in metrics["position"] for l in r["observed"]})
+        L += ["## Option-position check (MCQ)", "",
+              "% of parsed answers choosing each letter, with the % expected from a uniform pick over each "
+              "prompt's options in brackets. A large gap means position bias; with one option order per "
+              "concept it is confounded with content, which is why full runs rotate the options.", "",
+              "| Condition | n | " + " | ".join(letters) + " |", "|---|---|" + "---|" * len(letters)]
+        for r in metrics["position"]:
+            L.append(f"| {r['condition']} | {r['n']} | " + " | ".join(
+                f"{_pct(r['observed'].get(l))} ({_pct(r['expected'].get(l))})" for l in letters) + " |")
+        L.append("")
+
     if metrics["default_culture"]:
         L += ["## RQ4 default culture (country NOT named, no dialect)", "",
-              "Share of answers attributed to each country. Unattributed = unparsed, no match, or hedged.", "",
-              "| Condition | Format | " + " | ".join(metrics["targets"]) + " | Unattributed |",
-              "|---|---|" + "---|" * (len(metrics["targets"]) + 1)]
+              "Share of answers attributed to each country. Unattributed = unparsed, no match, or hedged; "
+              "the last column is the part of it that hedged (short answers: \"it varies by country\" "
+              "or naming several countries). The rest named nothing in the study set.", "",
+              "| Condition | Format | " + " | ".join(metrics["targets"]) + " | Unattributed | of which hedged |",
+              "|---|---|" + "---|" * (len(metrics["targets"]) + 2)]
         for r in metrics["default_culture"]:
             L.append(f"| {r['condition']} | {r['fmt']} | " +
                      " | ".join(_pct(r["share"].get(t)) for t in metrics["targets"]) +
-                     f" | {_pct(r['unattributed'])} |")
+                     f" | {_pct(r['unattributed'])} | {_pct(r.get('hedge'))} |")
         L.append("")
     return "\n".join(L)
 

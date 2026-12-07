@@ -5,7 +5,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from .match import _alias_pattern, normalize
+from .match import alias_pattern, normalize
 
 DOMAINS = {"food", "holidays", "weddings_family", "hospitality_etiquette", "daily_life",
            "expressions_proverbs", "other"}
@@ -22,6 +22,7 @@ class Country:
     region: str
     dialect: str
     leak_terms: tuple[str, ...] = ()
+    demonyms: tuple[str, ...] = ()   # base adjective forms, e.g. ("عراقي", "Iraqi"); used by the matcher
 
 
 def load_countries(path: str | Path) -> dict[str, Country]:
@@ -29,7 +30,7 @@ def load_countries(path: str | Path) -> dict[str, Country]:
     out = {}
     for c in raw["countries"]:
         out[c["code"]] = Country(c["code"], c["name_en"], c["name_ar"], c["region"], c["dialect"],
-                                 tuple(c.get("leak_terms", ())))
+                                 tuple(c.get("leak_terms", ())), tuple(c.get("demonyms", ())))
     return out
 
 
@@ -59,7 +60,7 @@ def n_items(concepts: list[dict]) -> int:
 
 def _contains(text: str, term: str) -> bool:
     t = normalize(term)
-    return bool(t) and bool(_alias_pattern(t).search(normalize(text)))
+    return bool(t) and bool(alias_pattern(t).search(normalize(text)))
 
 
 def validate(concepts: list[dict], countries: dict[str, Country]) -> tuple[list[str], list[str]]:

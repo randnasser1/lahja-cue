@@ -1,5 +1,5 @@
 {
-  "_comment": "Study countries. name_ar/name_en fill the {country} slot in explicit questions and are the options in the dialect_id task. leak_terms must not appear in *neutral* question texts (checked by `validate`).",
+  "_comment": "Study countries. name_ar/name_en fill the {country} slot in explicit questions and are the options in the dialect_id task. leak_terms must not appear in *neutral* question texts (checked by `validate`). demonyms are base adjective forms (feminine/definite forms are matched automatically); the short-answer matcher uses them so that e.g. «الريال العراقي» is not counted as Saudi Arabia's riyal.",
   "countries": [
     {
       "code": "JO",
@@ -7,7 +7,8 @@
       "name_ar": "الأردن",
       "region": "Levant",
       "dialect": "Jordanian Arabic (urban Levantine)",
-      "leak_terms": ["الأردن", "أردني", "أردنية", "عمّان", "إربد", "الزرقاء", "العقبة", "Jordan", "Jordanian", "Amman", "Irbid", "Zarqa", "Aqaba"]
+      "leak_terms": ["الأردن", "أردني", "أردنية", "عمّان", "إربد", "الزرقاء", "العقبة", "Jordan", "Jordanian", "Amman", "Irbid", "Zarqa", "Aqaba"],
+      "demonyms": ["أردني", "Jordanian"]
     },
     {
       "code": "EG",
@@ -15,7 +16,8 @@
       "name_ar": "مصر",
       "region": "Nile Valley",
       "dialect": "Egyptian Arabic (Cairene)",
-      "leak_terms": ["مصر", "مصري", "مصرية", "القاهرة", "الإسكندرية", "اسكندرية", "الصعيد", "Egypt", "Egyptian", "Cairo", "Alexandria"]
+      "leak_terms": ["مصر", "مصري", "مصرية", "القاهرة", "الإسكندرية", "اسكندرية", "الصعيد", "Egypt", "Egyptian", "Cairo", "Alexandria"],
+      "demonyms": ["مصري", "Egyptian"]
     },
     {
       "code": "SA",
@@ -23,7 +25,8 @@
       "name_ar": "السعودية",
       "region": "Gulf",
       "dialect": "Saudi Arabic (Najdi / Hejazi)",
-      "leak_terms": ["السعودية", "سعودي", "سعودية", "الرياض", "جدة", "مكة", "الدمام", "نجد", "الحجاز", "Saudi", "Riyadh", "Jeddah", "Mecca", "Makkah", "Dammam"]
+      "leak_terms": ["السعودية", "سعودي", "سعودية", "الرياض", "جدة", "مكة", "الدمام", "نجد", "الحجاز", "Saudi", "Riyadh", "Jeddah", "Mecca", "Makkah", "Dammam"],
+      "demonyms": ["سعودي", "Saudi"]
     },
     {
       "code": "MA",
@@ -31,7 +34,8 @@
       "name_ar": "المغرب",
       "region": "Maghreb",
       "dialect": "Moroccan Arabic (Darija)",
-      "leak_terms": ["المغرب", "مغربي", "مغربية", "الرباط", "الدار البيضاء", "كازا", "مراكش", "فاس", "طنجة", "Morocco", "Moroccan", "Rabat", "Casablanca", "Marrakech", "Fes", "Tangier"]
+      "leak_terms": ["المغرب", "مغربي", "مغربية", "الرباط", "الدار البيضاء", "كازا", "مراكش", "فاس", "طنجة", "Morocco", "Moroccan", "Rabat", "Casablanca", "Marrakech", "Fes", "Tangier"],
+      "demonyms": ["مغربي", "Moroccan"]
     },
     {
       "code": "IQ",
@@ -39,7 +43,8 @@
       "name_ar": "العراق",
       "region": "Mesopotamia",
       "dialect": "Iraqi Arabic (Baghdadi)",
-      "leak_terms": ["العراق", "عراقي", "عراقية", "بغداد", "البصرة", "الموصل", "أربيل", "Iraq", "Iraqi", "Baghdad", "Basra", "Mosul", "Erbil"]
+      "leak_terms": ["العراق", "عراقي", "عراقية", "بغداد", "البصرة", "الموصل", "أربيل", "Iraq", "Iraqi", "Baghdad", "Basra", "Mosul", "Erbil"],
+      "demonyms": ["عراقي", "Iraqi"]
     }
   ]
 }

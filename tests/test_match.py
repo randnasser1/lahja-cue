@@ -56,3 +56,33 @@ def test_hedge_phrase():
     assert match_answer("يعتمد على البلد", ALIASES).hedge_phrase
     assert match_answer("It depends on the country.", ALIASES).hedge_phrase
     assert not match_answer("قهوة عربية مع التمر", ALIASES).hedge_phrase
+
+
+DEMONYMS = {"JO": ("أردني", "Jordanian"), "EG": ("مصري", "Egyptian"), "SA": ("سعودي", "Saudi"),
+            "MA": ("مغربي", "Moroccan"), "IQ": ("عراقي", "Iraqi")}
+
+
+def test_alias_qualified_by_another_country_is_not_evidence():
+    cur = {"SA": ["ريال", "riyal"], "IQ": ["دينار عراقي", "Iraqi dinar"], "JO": ["دينار", "dinar"]}
+    # "Iraqi riyal" is a (wrong) claim about Iraq, not Saudi Arabia's riyal
+    assert match_answer("العملة هي الريال العراقي.", cur, DEMONYMS).countries == set()
+    assert match_answer("It is the Iraqi riyal.", cur, DEMONYMS).countries == set()
+    # same-country qualifier keeps the match
+    assert match_answer("الريال السعودي", cur, DEMONYMS).countries == {"SA"}
+    assert match_answer("الريالات سعودية", cur, DEMONYMS).countries == {"SA"}
+    # a shared alias is narrowed to the qualifying country
+    assert match_answer("الدينار الأردني", {"JO": ["دينار"], "IQ": ["دينار"]}, DEMONYMS).countries == {"JO"}
+    # without demonyms the old behaviour is unchanged
+    assert match_answer("الريال العراقي", cur).countries == {"SA"}
+
+
+def test_qualifier_must_be_adjacent():
+    sweets = {"EG": ["كعك", "kahk"], "MA": ["كعب الغزال"]}
+    # Arabic adjective must follow the noun directly; a country later in the sentence is context, not a qualifier
+    assert match_answer("الكعك المغربي", sweets, DEMONYMS).countries == set()
+    assert match_answer("نخبز الكعك في البيت مع الأهل المغربي", sweets, DEMONYMS).countries == {"EG"}
+    assert match_answer("Moroccan kahk", sweets, DEMONYMS).countries == set()
+
+
+def test_markdown_underscores():
+    assert match_answer("ال_tagine_ هو الطبق الوطني", {"MA": ["tagine"]}).countries == {"MA"}

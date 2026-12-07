@@ -22,3 +22,25 @@ def test_parse_mcq_respects_option_count():
 def test_answer_part():
     assert answer_part("البلد: العراق\nالإجابة: الكليجة").strip() == "الكليجة"
     assert answer_part("just text") == "just text"
+
+
+CURRENCY = [{"text": t, "accepted_by": [c]} for t, c in
+            [("الدينار الأردني", "JO"), ("الجنيه المصري", "EG"), ("الريال السعودي", "SA")]]
+
+
+def test_lone_arabic_letter_that_is_an_option_initial_is_ambiguous():
+    # "ج" could be abjad C or the first letter of الجنيه: refuse to guess
+    assert parse_mcq("ج", CURRENCY) is None
+    # "ب" is no option's initial here, so abjad order (B) is the only reading
+    assert parse_mcq("ب", CURRENCY) == 1
+
+
+def test_short_response_naming_part_of_one_option():
+    assert parse_mcq("البلد: مصر\nالإجابة: جنيه", CURRENCY) == 1
+    # a word that appears in two options (دينار) is not enough
+    assert parse_mcq("دينار", CURRENCY + [{"text": "الدينار العراقي", "accepted_by": ["IQ"]}]) is None
+
+
+def test_answer_part_uses_first_pair():
+    text = "البلد: مصر\nالإجابة: 23 يوليو\n\nالبلد: الجزائر\nالإجابة: 5 جويلية"
+    assert answer_part(text).strip() == "23 يوليو"

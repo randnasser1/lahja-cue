@@ -9,7 +9,7 @@ from __future__ import annotations
 import random
 from collections import defaultdict
 
-from .build import CONCEPT_CONDITIONS
+from .build import CONCEPT_CONDITIONS, LETTERS
 from .score import primary_score
 
 B = 2000
@@ -154,5 +154,19 @@ def compute(records: list[dict]) -> dict:
                       "by_country": {t: _mean(r["correct"] for r in ids if r["target"] == t) for t in targets},
                       "parse_fail": _mean(int(r["parsed"] is None) for r in ids)}
 
+    # ---- 5. option-position check (MCQ): which letters were chosen, against the share expected
+    #      if each prompt's answer were a uniform pick among the options that prompt had
+    position = []
+    for (cond, fmt), recs in sorted(by_cf.items()):
+        recs = [r for r in recs if fmt == "mcq" and r["parsed"] is not None]
+        if not recs:
+            continue
+        width = max(len(r["options"]) for r in recs)
+        position.append({
+            "condition": cond, "n": len(recs),
+            "observed": {LETTERS[i]: _mean(int(r["parsed"] == i) for r in recs) for i in range(width)},
+            "expected": {LETTERS[i]: _mean((1 / len(r["options"])) if i < len(r["options"]) else 0.0 for r in recs)
+                         for i in range(width)}})
+
     return {"conditions": conditions, "default_culture": defaults, "derived": derived,
-            "dialect_id": dialect_id, "n_records": len(records), "targets": targets}
+            "dialect_id": dialect_id, "position": position, "n_records": len(records), "targets": targets}

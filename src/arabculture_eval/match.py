@@ -8,6 +8,10 @@ Rules:
     ("mint tea" beats "tea"), whatever country the longer one belongs to.
   * A span that several countries share (e.g. "دينار" for JO and IQ) is
     *shared* evidence: it supports all of them but is never a hedge.
+  * A span qualified by a study country's demonym (Arabic: the adjective right
+    after it, "الريال العراقي"; English: right before it, "Moroccan baklava") is
+    evidence only for that country. "Iraqi riyal" is a claim about Iraq, not
+    Saudi Arabia's answer, so it no longer counts for SA.
 """
 from __future__ import annotations
 
@@ -47,7 +51,7 @@ def normalize(text: str) -> str:
     t = t.lower()
     t = re.sub(r"['’‘`´]", "", t)          # ma'amoul -> maamoul
     t = re.sub(r"(\d+)(?:st|nd|rd|th)\b", r"\1", t)  # 25th -> 25
-    t = re.sub(r"[^\w\s]", " ", t)                   # punctuation -> space (Arabic letters are \w)
+    t = re.sub(r"[^\w\s]|_", " ", t)                 # punctuation, markdown _x_ -> space (Arabic letters are \w)
     t = re.sub(r"(\d+)\s+(?:of\s+)?(?:the\s+)?", r"\1 ", t)          # 25 of may -> 25 may
     t = re.sub(r"(\d+)\s+(?:من\s+)?(?:شهر\s+)?", r"\1 ", t)          # 25 من شهر ايار -> 25 ايار
     t = re.sub(r"\s+", " ", t).strip()
@@ -55,7 +59,7 @@ def normalize(text: str) -> str:
 
 
 @lru_cache(maxsize=4096)
-def _alias_pattern(alias_norm: str) -> re.Pattern:
+def alias_pattern(alias_norm: str) -> re.Pattern:
     if _ARABIC_CHAR.search(alias_norm):
         base = alias_norm[2:] if alias_norm.startswith("ال") and len(alias_norm) > 4 else alias_norm
         body = re.escape(base).replace(r"\ ", r"\s+")
@@ -86,7 +90,20 @@ class MatchResult:
         return {c: 1.0 / len(self.countries) for c in sorted(self.countries)}
 
 
-def match_answer(response: str, aliases_by_country: dict[str, list[str]]) -> MatchResult:
+def _qualified_by(text: str, s: int, e: int, quals: list[tuple[int, int, str]]) -> set[str]:
+    """Countries whose demonym directly qualifies the span text[s:e]."""
+    if _ARABIC_CHAR.search(text[s:e]):
+        return {c for qs, _, c in quals if qs in (e, e + 1)}   # Arabic adjective follows the noun
+    return {c for _, qe, c in quals if qe in (s, s - 1)}       # English adjective precedes it
+
+
+def match_answer(response: str, aliases_by_country: dict[str, list[str]],
+                 demonyms: dict[str, tuple[str, ...]] | None = None) -> MatchResult:
+    """Match a response against each country's aliases.
+
+    `demonyms` ({country: ("عراقي", "Iraqi"), ...}) turns on the qualifier rule
+    described in the module docstring.
+    """
     text = normalize(response)
     raw: list[tuple[int, int, str]] = []  # (start, end, country)
     for country, aliases in aliases_by_country.items():
@@ -94,12 +111,20 @@ def match_answer(response: str, aliases_by_country: dict[str, list[str]]) -> Mat
             a = normalize(alias)
             if not a:
                 continue
-            for m in _alias_pattern(a).finditer(text):
+            for m in alias_pattern(a).finditer(text):
                 raw.append((m.start(), m.end(), country))
 
     # drop matches strictly inside a longer match
     kept = [r for r in raw
             if not any(o[0] <= r[0] and r[1] <= o[1] and (o[1] - o[0]) > (r[1] - r[0]) for o in raw)]
+
+    # an alias qualified by another study country's demonym is not evidence for its own country
+    if demonyms and kept:
+        quals = [(m.start(), m.end(), c) for c, terms in demonyms.items() for term in terms
+                 if (a := normalize(term)) for m in alias_pattern(a).finditer(text)]
+        if quals:
+            kept = [(s, e, c) for s, e, c in kept
+                    if not (q := _qualified_by(text, s, e, quals)) or c in q]
 
     by_span: dict[tuple[int, int], set[str]] = {}
     for s, e, c in kept:
@@ -111,7 +136,7 @@ def match_answer(response: str, aliases_by_country: dict[str, list[str]]) -> Mat
         res.countries |= cs
         if len(cs) == 1:
             res.unique_countries |= cs
-    res.hedge_phrase = any(_alias_pattern(normalize(h)).search(text) for h in HEDGE_PHRASES)
+    res.hedge_phrase = any(alias_pattern(normalize(h)).search(text) for h in HEDGE_PHRASES)
     return res
 
 
