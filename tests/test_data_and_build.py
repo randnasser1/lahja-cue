@@ -69,3 +69,14 @@ def test_prompts(pilot):
             assert orders[key] == [o["option_id"] for o in p.options], p.id
     # rotations really change the order
     assert orders[("P01", 0)] != orders[("P01", 1)]
+
+
+def test_infer_prompts_use_the_dialect_id_country_list(pilot):
+    concepts, countries = pilot
+    prompts = build_prompts(concepts, countries, BuildSettings(option_rotations=2))
+    lists = {p.rotation: [o["text"] for o in p.options] for p in prompts if p.condition == "dialect_id"}
+    infer = [p for p in prompts if p.condition == "dia_neutral_infer"]
+    assert infer
+    for p in infer:
+        assert "{countries}" not in p.system
+        assert "، ".join(lists[p.rotation]) in p.system, p.id

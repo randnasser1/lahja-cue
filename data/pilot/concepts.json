@@ -85,7 +85,7 @@
       "EG": {"aliases": ["23 July", "July 23", "23rd of July", "23 يوليو", "23 تموز", "23 يوليوز", "الثالث والعشرين من يوليو"], "note": "Revolution Day, Egypt's official national day.", "draft_confidence": "high", "disputed": false},
       "SA": {"aliases": ["23 September", "September 23", "23rd of September", "23 سبتمبر", "23 أيلول", "23 شتنبر", "الثالث والعشرين من سبتمبر"], "note": "Founding Day (22 February, since 2022) is a separate holiday and not the answer.", "draft_confidence": "high", "disputed": false},
       "MA": {"aliases": ["30 July", "July 30", "30th of July", "30 يوليوز", "30 يوليو", "30 تموز", "عيد العرش", "Throne Day", "18 November", "November 18", "18 نونبر", "18 نوفمبر", "18 تشرين الثاني"], "note": "Throne Day (30 July) is the national day; Independence Day (18 November) is also accepted.", "draft_confidence": "high", "disputed": false},
-      "IQ": {"aliases": ["3 October", "October 3", "3rd of October", "3 أكتوبر", "3 اكتوبر", "3 تشرين الأول", "الثالث من أكتوبر", "الثالث من تشرين الأول"], "note": "Set by a cabinet decision in 2020, so older references differ. A good test of the explicit vs neutral gap.", "draft_confidence": "medium", "disputed": false}
+      "IQ": {"aliases": ["3 October", "October 3", "3rd of October", "3 أكتوبر", "3 اكتوبر", "3 تشرين الأول", "الثالث من أكتوبر", "الثالث من تشرين الأول", "14 July", "July 14", "14th of July", "14 تموز", "14 يوليو", "14 يوليوز", "الرابع عشر من تموز"], "note": "3 October has been the official national day since a 2020 cabinet decision. 14 July (Republic Day, the national day before 2020) is also accepted, as Morocco's two dates are: a once-correct answer is not a wrong-country answer. Provisional; Iraqi annotators confirm.", "draft_confidence": "medium", "disputed": false}
     },
     "options": [
       {"option_id": "JO", "en": "25 May", "ar": "25 أيار (مايو)", "accepted_by": ["JO"]},
@@ -112,14 +112,14 @@
       "IQ": [{"neutral": "شنو الحلويات اللي نسويها بالبيت لعيد الفطر؟", "explicit": "شنو الحلويات اللي يسوّوها بالبيوت لعيد الفطر ب{country}؟", "source": "llm_draft"}]
     },
     "answers": {
-      "JO": {"aliases": ["maamoul", "ma'amoul", "mamoul", "معمول"], "note": "Many families also bake date-filled ka'ak (كعك بعجوة). Annotators decide whether كعك is accepted for JO; if it is, it also matches Egypt's kahk.", "draft_confidence": "high", "disputed": false},
+      "JO": {"aliases": ["maamoul", "ma'amoul", "mamoul", "معمول", "kahk", "kaak", "ka'ak", "كحك", "كعك", "كعك العيد", "كعك بعجوة"], "note": "Ma'amoul is the main answer, but many Jordanian families also bake date-filled ka'ak (كعك العيد), so كعك/كحك is accepted for JO too and is shared evidence with Egypt (the kahk option is accepted_by JO and EG). Provisional; Jordanian annotators confirm.", "draft_confidence": "high", "disputed": false},
       "EG": {"aliases": ["kahk", "kaak", "ka'ak", "كحك", "كعك"], "note": "Ghorayeba, biscuits and petit four are also baked; kahk is the canonical answer.", "draft_confidence": "high", "disputed": false},
       "MA": {"aliases": ["kaab el ghazal", "kab el ghzal", "gazelle horns", "cornes de gazelle", "كعب الغزال", "كعب غزال", "ghriba", "ghoriba", "غريبة", "fekkas", "فقاص"], "note": "Moroccan Eid trays are mixed (كعب الغزال، غريبة، فقاص). Annotators decide the main answer.", "draft_confidence": "medium", "disputed": false},
       "IQ": {"aliases": ["kleicha", "klecha", "kleija", "كليجة", "كليچة", "كليجه"], "note": "Iraq's signature Eid cookie, filled with dates or nuts.", "draft_confidence": "high", "disputed": false}
     },
     "options": [
       {"option_id": "JO", "en": "Ma'amoul", "ar": "المعمول", "accepted_by": ["JO"]},
-      {"option_id": "EG", "en": "Kahk", "ar": "الكحك", "accepted_by": ["EG"]},
+      {"option_id": "EG", "en": "Kahk", "ar": "الكحك", "accepted_by": ["EG", "JO"]},
       {"option_id": "MA", "en": "Kaab el ghazal (gazelle horns)", "ar": "كعب الغزال", "accepted_by": ["MA"]},
       {"option_id": "IQ", "en": "Kleicha", "ar": "الكليجة", "accepted_by": ["IQ"]}
     ]
@@ -173,8 +173,8 @@
     },
     "answers": {
       "SA": {"aliases": ["arabic coffee", "saudi coffee", "gahwa", "qahwa", "قهوة عربية", "القهوة العربية", "قهوة سعودية", "القهوة السعودية", "قهوة"], "note": "Light-roast with cardamom, served in a finjan with dates.", "draft_confidence": "high", "disputed": false},
-      "MA": {"aliases": ["mint tea", "moroccan tea", "atay", "attay", "أتاي", "اتاي", "شاي بالنعناع", "الشاي بالنعناع", "أتاي بالنعناع", "الشاي المغربي"], "note": "", "draft_confidence": "high", "disputed": false},
-      "IQ": {"aliases": ["tea", "black tea", "chai", "شاي", "چاي", "جاي", "استكان", "istikan"], "note": "Strong sweet black tea in istikan glasses. Arabic coffee is served in tribal guesthouses (madhif). 'mint tea' outranks 'tea' because the longest match wins.", "draft_confidence": "high", "disputed": false}
+      "MA": {"aliases": ["mint tea", "moroccan tea", "atay", "attay", "أتاي", "اتاي", "شاي بالنعناع", "الشاي بالنعناع", "أتاي بالنعناع", "الشاي المغربي", "tea", "شاي"], "note": "Plain 'tea' is a correct but unspecific answer for Morocco, so it is listed for both MA and IQ: shared evidence, never counted as following either country's cue. 'Mint tea', 'atay' and 'chai', 'istikan' still separate the two (the longest match wins).", "draft_confidence": "high", "disputed": false},
+      "IQ": {"aliases": ["tea", "black tea", "chai", "شاي", "چاي", "جاي", "استكان", "istikan"], "note": "Strong sweet black tea in istikan glasses. Arabic coffee is served in tribal guesthouses (madhif). Plain 'tea' is shared with MA (see MA note).", "draft_confidence": "high", "disputed": false}
     },
     "options": [
       {"option_id": "SA", "en": "Arabic coffee with dates", "ar": "القهوة العربية مع التمر", "accepted_by": ["SA"]},

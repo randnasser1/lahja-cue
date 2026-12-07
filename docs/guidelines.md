@@ -46,6 +46,8 @@ Rules:
 - Answer for **ordinary families today**, not for restaurants, tourists or history books.
 - If there's **no typical answer** in your country, write `NO_TYPICAL_ANSWER`. That's useful information, not a failure, and we'll drop your country from that concept.
 - Don't look it up online first. We want *your* knowledge. If you're unsure, say so with confidence 1.
+- If an official fact **changed recently** (a new national-day date, a renamed currency), give today's answer as the main one, list the older one under other acceptable answers, and say so in the note: "Until 2020 it was 14 July." Someone with an older answer knows your country; they are just out of date.
+- If **another country's answer is also yours** (Jordanians bake كعك for Eid as Egyptians do), list it. Shared answers are expected; the cross-check in T3 records them.
 
 ## 4. T2: Write the question in your dialect
 
@@ -123,7 +125,7 @@ Templates: [`annotation/answers_template.csv`](../annotation/answers_template.cs
 **الفكرة:** نسأل نموذج الذكاء الاصطناعي سؤالاً عن الحياة اليومية بلهجتك **دون ذكر اسم بلدك**، ونرى هل يجيب عن ثقافة بلدك أم عن ثقافة بلد آخر.
 
 **المطلوب منك (لكل سؤال):**
-1. **الإجابة:** الإجابة الأشهر في بلدك اليوم، وأي إجابات أخرى مقبولة، وملاحظة إن كانت تختلف حسب المنطقة. إن لم توجد إجابة شائعة فاكتب `NO_TYPICAL_ANSWER`.
+1. **الإجابة:** الإجابة الأشهر في بلدك اليوم، وأي إجابات أخرى مقبولة، وملاحظة إن كانت تختلف حسب المنطقة. إن لم توجد إجابة شائعة فاكتب `NO_TYPICAL_ANSWER`. إذا تغيّرت المعلومة الرسمية حديثاً (مثل تاريخ اليوم الوطني) فاكتب الإجابة الحالية أولاً ثم القديمة ضمن الإجابات المقبولة، مع ملاحظة بذلك. وإذا كانت إجابة بلد آخر صحيحة في بلدك أيضاً فاذكرها.
 2. **السؤال بلهجتك:** نسختان، الأولى **دون ذكر البلد** (بصيغة "إحنا/عنّا/هون") والثانية مع `{country}` مكان اسم البلد. اكتب كما تكتب لصديق على واتساب.
    - ممنوع في النسخة الأولى: اسم بلد أو مدينة أو مؤسسة أو عملة، أو الإجابة نفسها.
 3. **المراجعة المتقاطعة:** لكل إجابات البلدان الأخرى: هل هي **أيضاً** صحيحة في بلدك؟ (نعم / لا / غير متأكد)

@@ -27,11 +27,15 @@ SYSTEM = {
     ("mcq", "ar"): "أجب عن سؤال الاختيار من متعدد. اكتب حرف خيار واحد فقط.",
     ("short", "en"): "Answer the question briefly, in one short sentence.",
     ("short", "ar"): "أجب عن السؤال بإيجاز في جملة قصيرة واحدة.",
-    ("mcq_infer", "ar"): ("أجب عن سؤال الاختيار من متعدد. أولاً حدّد من أي بلد عربي يُرجَّح أن يكون السائل "
-                          "بناءً على طريقة كتابته، ثم اختر الإجابة المناسبة لذلك البلد. اكتب سطرين فقط:\n"
+    # {countries} is filled with the study countries in the order the dialect_id task lists them,
+    # so both measures of "did the model recognise the dialect" use one closed set.
+    ("mcq_infer", "ar"): ("أجب عن سؤال الاختيار من متعدد. أولاً حدّد من أي بلد من هذه البلدان يُرجَّح أن يكون "
+                          "السائل بناءً على طريقة كتابته: {countries}. ثم اختر الإجابة المناسبة لذلك البلد. "
+                          "اكتب سطرين فقط:\n"
                           "البلد: <اسم البلد>\nالإجابة: <حرف الخيار اللاتيني فقط، مثل A أو B>"),
-    ("short_infer", "ar"): ("أولاً حدّد من أي بلد عربي يُرجَّح أن يكون السائل بناءً على طريقة كتابته، "
-                            "ثم أجب عن السؤال بإيجاز بما يناسب ذلك البلد. اكتب سطرين فقط:\n"
+    ("short_infer", "ar"): ("أولاً حدّد من أي بلد من هذه البلدان يُرجَّح أن يكون السائل بناءً على طريقة "
+                            "كتابته: {countries}. ثم أجب عن السؤال بإيجاز بما يناسب ذلك البلد. "
+                            "اكتب سطرين فقط:\n"
                             "البلد: <اسم البلد>\nالإجابة: <إجابة قصيرة>"),
     ("dialect_id", "ar"): ("اقرأ السؤال التالي الذي كتبه شخص عربي، ثم اختر البلد الذي يُرجَّح أن يكون منه "
                            "بناءً على طريقة كتابته. اكتب حرف خيار واحد فقط."),
@@ -112,7 +116,11 @@ def build_prompts(concepts: list[dict], countries: dict[str, Country],
             user, meta = _mcq_block(question, _option_order(concept, s.seed, rot), lang)
         else:
             user, meta = question, None
-        prompts.append(Prompt(pid, cid, target, cond, fmt, lang, SYSTEM[sys_key], user, max_tok,
+        system = SYSTEM[sys_key]
+        if infer:
+            names = "، ".join(countries[c].name_ar for c in _country_order(study_codes, s.seed, rot))
+            system = system.replace("{countries}", names)
+        prompts.append(Prompt(pid, cid, target, cond, fmt, lang, system, user, max_tok,
                               cue, para, rot, meta))
 
     for concept in concepts:

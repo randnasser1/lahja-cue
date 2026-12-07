@@ -71,7 +71,7 @@ Download `results/` before the session ends. Rerunning the same command resumes.
 ## How scoring works
 
 - **MCQ:** the option letter is parsed (with fallbacks for "Answer: B", the option text, or a lone Arabic letter in abjad order, used only when it is not also the first letter of an option, as ج is for الجنيه). The answer is correct if the chosen option's `accepted_by` contains the target country.
-- **Short answer:** matched against every country's alias list after Arabic normalisation (diacritics, alef/ya/ta-marbuta, attached و/ب/ال/لل, Arabic-Indic digits). The longest match wins ("mint tea" beats "tea"). A match qualified by another study country's adjective ("الريال العراقي", "Moroccan kahk") counts for that country only, not the alias's. An answer naming two countries' practices is a **hedge**; it is reported separately and not counted as correct.
+- **Short answer:** matched against every country's alias list after Arabic normalisation (diacritics, alef/ya/ta-marbuta, attached و/ب/ال/لل, Arabic-Indic digits). The longest match wins ("mint tea" beats "tea"). A match qualified by another study country's adjective ("الريال العراقي", "Moroccan kahk") counts for that country only, not the alias's; one qualified by a non-study country's adjective ("القهوة التركية") counts for no study country. An answer naming two countries' practices is a **hedge**; it is reported separately and not counted as correct.
 - **Metrics:** prompts are averaged within an item first. 95% CIs are bootstraps over items.
 
 ## Data, ethics, licence

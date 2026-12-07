@@ -11,7 +11,9 @@ Rules:
   * A span qualified by a study country's demonym (Arabic: the adjective right
     after it, "الريال العراقي"; English: right before it, "Moroccan baklava") is
     evidence only for that country. "Iraqi riyal" is a claim about Iraq, not
-    Saudi Arabia's answer, so it no longer counts for SA.
+    Saudi Arabia's answer, so it no longer counts for SA. A span qualified by a
+    non-study country's demonym (OTHER_DEMONYMS: "القهوة التركية", "Bahraini
+    ka'ak") is evidence for no study country.
 """
 from __future__ import annotations
 
@@ -37,6 +39,20 @@ HEDGE_PHRASES = [
     "يعتمد", "حسب البلد", "حسب الدولة", "حسب المنطقة", "يختلف من", "تختلف من", "أي بلد", "أي دولة",
     "في أي بلد", "بلدك", "دولتك", "منطقتك",
 ]
+
+# Demonyms of countries outside the study (base forms; feminine/definite forms match automatically).
+# Left out on purpose: regional words that cover study countries (شامي، خليجي، مغاربي، عربي /
+# Levantine, Gulf, Arab); عماني, which without diacritics is also "from Amman"; and English,
+# French, Spanish in English, where they mostly name a language ("in French, cornes de gazelle").
+OTHER_DEMONYMS: tuple[str, ...] = (
+    "لبناني", "سوري", "فلسطيني", "تونسي", "جزائري", "ليبي", "سوداني", "يمني", "إماراتي", "كويتي",
+    "قطري", "بحريني", "موريتاني", "تركي", "إيراني", "هندي", "باكستاني", "إسباني", "فرنسي", "إيطالي",
+    "بريطاني", "إنجليزي", "أمريكي",
+    "Lebanese", "Syrian", "Palestinian", "Tunisian", "Algerian", "Libyan", "Sudanese", "Yemeni", "Omani",
+    "Emirati", "Kuwaiti", "Qatari", "Bahraini", "Mauritanian", "Turkish", "Iranian", "Persian", "Indian",
+    "Pakistani", "Italian", "British", "American",
+)
+_OTHER = "_other"   # pseudo-country key for OTHER_DEMONYMS; never a study country
 
 
 @lru_cache(maxsize=65536)
@@ -90,6 +106,16 @@ class MatchResult:
         return {c: 1.0 / len(self.countries) for c in sorted(self.countries)}
 
 
+@lru_cache(maxsize=1024)
+def _qualifier_pattern(term_norm: str) -> re.Pattern:
+    body = re.escape(term_norm).replace(r"\ ", r"\s+")
+    if _ARABIC_CHAR.search(term_norm):
+        # an adjective takes the article and gender/number endings but no preposition:
+        # "بالمصري" / "بالفرنسية" mean "in Egyptian / in French", not "Egyptian X"
+        return re.compile(rf"(?<!\w)(?:ال)?{body}(?:ه|ين|ون)?(?!\w)")
+    return re.compile(rf"(?<!\w){body}(?!\w)")
+
+
 def _qualified_by(text: str, s: int, e: int, quals: list[tuple[int, int, str]]) -> set[str]:
     """Countries whose demonym directly qualifies the span text[s:e]."""
     if _ARABIC_CHAR.search(text[s:e]):
@@ -102,7 +128,7 @@ def match_answer(response: str, aliases_by_country: dict[str, list[str]],
     """Match a response against each country's aliases.
 
     `demonyms` ({country: ("عراقي", "Iraqi"), ...}) turns on the qualifier rule
-    described in the module docstring.
+    described in the module docstring, together with OTHER_DEMONYMS.
     """
     text = normalize(response)
     raw: list[tuple[int, int, str]] = []  # (start, end, country)
@@ -120,8 +146,9 @@ def match_answer(response: str, aliases_by_country: dict[str, list[str]],
 
     # an alias qualified by another study country's demonym is not evidence for its own country
     if demonyms and kept:
+        demonyms = {**demonyms, _OTHER: OTHER_DEMONYMS}
         quals = [(m.start(), m.end(), c) for c, terms in demonyms.items() for term in terms
-                 if (a := normalize(term)) for m in alias_pattern(a).finditer(text)]
+                 if (a := normalize(term)) for m in _qualifier_pattern(a).finditer(text)]
         if quals:
             kept = [(s, e, c) for s, e, c in kept
                     if not (q := _qualified_by(text, s, e, quals)) or c in q]

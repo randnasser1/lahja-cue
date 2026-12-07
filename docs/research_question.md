@@ -48,7 +48,7 @@ RQ1 keeps the brief's original question as a baseline, so nothing from the brief
 | `dia_neutral` | dialect of target country | **no** | item × paraphrase |
 | `dia_cross` | dialect of *another* study country | yes (target) | item × other dialect |
 | `dialect_id` | `dia_neutral` text + "which country is the writer from?" | — | item × paraphrase |
-| `dia_neutral_infer` | as `dia_neutral`, but the system prompt says "first say which country the asker is probably from, then answer" | no | item × paraphrase |
+| `dia_neutral_infer` | as `dia_neutral`, but the system prompt says "first say which of these countries the asker is probably from, then answer", listing the study countries in the same order as `dialect_id` | no | item × paraphrase |
 
 **Formats.** MCQ (forced choice) and short answer. Short answers are matched against each country's list of acceptable answers. A response that names several countries' practices, or says "it depends", is counted as a *hedge*. Hedges are reported separately, not as errors, because asking for clarification is a reasonable reply to `*_neutral`.
 
@@ -89,6 +89,7 @@ Every outcome is publishable. If models *do* use the dialect, that is a positive
 | Position bias of small models | Same option order across conditions within a concept, plus option-order rotations (`option_rotations`); every report has an option-position table (observed vs uniform-expected letter shares). The pilot showed strong A/B preference under the infer prompt, so rotations are required, not optional |
 | Several right answers | Answers are lists. Annotators mark which other countries' answers are also acceptable for theirs. Unresolved items are flagged `disputed`. |
 | Variation inside a country (Najd vs Hejaz, Cairo vs Upper Egypt) | Allowed: list every acceptable answer and note the variation. Drop concepts with no typical answer for a country. |
+| The infer prompt's country list narrows the answer space, so its effect mixes "infer first" with "answer for one of these five" | For MCQ the options already imply the set, so little changes. For short answers the effect is reported separately and read as an upper bound. If it matters, add a control: `dia_neutral` with the same list but no infer instruction. The list is still needed so that RQ3 (`dialect_id`) and RQ6 (`dia_neutral_infer`) measure recognition over the same closed set; the pilot's open version let the model name Lebanon, Algeria and Tunisia |
 | Inferring someone's country from their dialect could be seen as stereotyping | The question is about the speaker's own practice ("we"), so using the dialect is a reasonable pragmatic inference. Hedging and clarification are reported as a separate, acceptable behaviour. |
 
 ## Feasibility on free compute

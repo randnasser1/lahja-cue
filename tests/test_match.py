@@ -86,3 +86,19 @@ def test_qualifier_must_be_adjacent():
 
 def test_markdown_underscores():
     assert match_answer("ال_tagine_ هو الطبق الوطني", {"MA": ["tagine"]}).countries == {"MA"}
+
+
+def test_non_study_demonym_blocks_the_alias():
+    drinks = {"SA": ["قهوة", "arabic coffee"], "IQ": ["شاي"], "MA": ["شاي"]}
+    assert match_answer("نقدم القهوة التركية", drinks, DEMONYMS).countries == set()
+    assert match_answer("الكعك البحريني", {"EG": ["كعك"], "JO": ["كعك"]}, DEMONYMS).countries == set()
+    # regional words and عماني (also "from Amman") are not blocking qualifiers
+    assert match_answer("المنسف العماني", {"JO": ["منسف"]}, DEMONYMS).countries == {"JO"}
+    assert match_answer("القهوة العربية", drinks, DEMONYMS).countries == {"SA"}
+
+
+def test_language_names_are_not_qualifiers():
+    sweets = {"MA": ["كعب الغزال", "cornes de gazelle"], "EG": ["كعك"]}
+    assert match_answer("كعب الغزال بالفرنسية", sweets, DEMONYMS).countries == {"MA"}
+    assert match_answer("In French, cornes de gazelle", sweets, DEMONYMS).countries == {"MA"}
+    assert match_answer("اسمه الكعك بالمصري", sweets, DEMONYMS).countries == {"EG"}
