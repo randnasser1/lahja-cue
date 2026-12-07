@@ -86,14 +86,14 @@ Every outcome is publishable. If models *do* use the dialect, that is a positive
 | The dialect question leaks the country (city names, institutions, currency) | Guideline rule plus an automatic leak check (`validate`). Peer annotator flags leaks. |
 | The question contains the answer | Automatic check against every country's answer list |
 | Translationese in dialect versions | Dialect questions are written *blind*, from the English concept, by natives. They never see an MSA or LLM draft. |
-| Position bias of small models | Same option order across conditions within a concept, plus option-order rotations (`option_rotations`) |
+| Position bias of small models | Same option order across conditions within a concept, plus option-order rotations (`option_rotations`); every report has an option-position table (observed vs uniform-expected letter shares). The pilot showed strong A/B preference under the infer prompt, so rotations are required, not optional |
 | Several right answers | Answers are lists. Annotators mark which other countries' answers are also acceptable for theirs. Unresolved items are flagged `disputed`. |
 | Variation inside a country (Najd vs Hejaz, Cairo vs Upper Egypt) | Allowed: list every acceptable answer and note the variation. Drop concepts with no typical answer for a country. |
 | Inferring someone's country from their dialect could be seen as stereotyping | The question is about the speaker's own practice ("we"), so using the dialect is a reasonable pragmatic inference. Hedging and clarification are reported as a separate, acceptable behaviour. |
 
 ## Feasibility on free compute
 
-At full size: about 10k prompts per model per option order (mostly short MCQ generations). On a Kaggle T4 with a 7B model in 4-bit and batched generation, that is a few hours per model, so 5–6 models fit within the 30 h/week quota. The 30-item pilot runs on the laptop with `qwen2.5:3b` in Ollama.
+At full size: about 10k prompts per model per option order (mostly short MCQ generations). On a Kaggle T4 with a 7B model in 4-bit and batched generation, that is a few hours per model, so 5–6 models fit within the 30 h/week quota. The 30-item pilot (566 prompts) took about 2.5 h on the laptop with `qwen2.5:3b` in Ollama (see `pilot_notes.md`).
 
 ## Paper (4 pages)
 

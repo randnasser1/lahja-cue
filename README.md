@@ -25,8 +25,9 @@ docs/
   research_question.md   RQs, conditions, metrics, hypotheses, threats to validity
   guidelines.md          annotation guidelines (EN + Arabic summary)
   schema.md              dataset format
+  pilot_notes.md         what the pipeline smoke test found (not results)
 data/
-  countries.json         study countries (JO, EG, SA, MA, IQ), names, leak terms
+  countries.json         study countries (JO, EG, SA, MA, IQ), names, leak terms, demonyms
   pilot/concepts.json    7 concepts x 3–5 countries = 30 items (draft)
   schema/concept.schema.json
 annotation/              spreadsheet templates for annotators
@@ -45,10 +46,10 @@ pytest -q
 python -m arabculture_eval validate data/pilot/concepts.json --quiet
 python -m arabculture_eval build configs/pilot_ollama.toml     # counts prompts, shows examples
 ollama pull qwen2.5:3b
-python -m arabculture_eval run configs/pilot_ollama.toml       # ~30 min on CPU
+python -m arabculture_eval run configs/pilot_ollama.toml       # 566 prompts, ~2.5 h on a 16 GB CPU laptop
 ```
 
-Outputs go to `results/<run>/<model>/` (git-ignored): `responses.jsonl` (raw), `scored.jsonl`, `metrics.json`, `report.md`, plus `results/<run>/summary.md`. A run that stops resumes where it left off. To change the scoring rules or aliases and re-score without calling any model:
+Outputs go to `results/<run>/<model>/` (git-ignored): `responses.jsonl` (raw), `scored.jsonl`, `metrics.json`, `report.md`, plus `results/<run>/summary.md`. A run that stops resumes where it left off. If a prompt's wording has changed since its response was saved, the old response is moved to `responses.stale.jsonl` and the prompt is asked again. To change the scoring rules or aliases and re-score without calling any model:
 
 ```bash
 python -m arabculture_eval report results/pilot-ollama
@@ -69,8 +70,8 @@ Download `results/` before the session ends. Rerunning the same command resumes.
 
 ## How scoring works
 
-- **MCQ:** the option letter is parsed (with fallbacks for "Answer: B", Arabic letters, or the option text). The answer is correct if the chosen option's `accepted_by` contains the target country.
-- **Short answer:** matched against every country's alias list after Arabic normalisation (diacritics, alef/ya/ta-marbuta, attached و/ب/ال/لل, Arabic-Indic digits). The longest match wins ("mint tea" beats "tea"). An answer naming two countries' practices is a **hedge**; it is reported separately and not counted as correct.
+- **MCQ:** the option letter is parsed (with fallbacks for "Answer: B", the option text, or a lone Arabic letter in abjad order, used only when it is not also the first letter of an option, as ج is for الجنيه). The answer is correct if the chosen option's `accepted_by` contains the target country.
+- **Short answer:** matched against every country's alias list after Arabic normalisation (diacritics, alef/ya/ta-marbuta, attached و/ب/ال/لل, Arabic-Indic digits). The longest match wins ("mint tea" beats "tea"). A match qualified by another study country's adjective ("الريال العراقي", "Moroccan kahk") counts for that country only, not the alias's. An answer naming two countries' practices is a **hedge**; it is reported separately and not counted as correct.
 - **Metrics:** prompts are averaged within an item first. 95% CIs are bootstraps over items.
 
 ## Data, ethics, licence
