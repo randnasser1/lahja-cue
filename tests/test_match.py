@@ -1,4 +1,4 @@
-from arabculture_eval.match import match_answer, normalize
+from lahja_cue.match import match_answer, normalize
 
 ALIASES = {
     "SA": ["arabic coffee", "قهوة عربية", "قهوة"],

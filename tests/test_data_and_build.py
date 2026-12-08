@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from arabculture_eval.build import BuildSettings, build_prompts
-from arabculture_eval.data import load_concepts, load_countries, n_items, validate
+from lahja_cue.build import BuildSettings, build_prompts
+from lahja_cue.data import load_concepts, load_countries, n_items, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT = ROOT / "data" / "pilot" / "concepts.json"

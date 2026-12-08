@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from arabculture_eval.runner import report, run
+from lahja_cue.runner import report, run
 
 ROOT = Path(__file__).resolve().parents[1]
 

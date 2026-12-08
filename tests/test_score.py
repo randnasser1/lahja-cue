@@ -1,6 +1,6 @@
 import pytest
 
-from arabculture_eval.score import answer_part, parse_mcq
+from lahja_cue.score import answer_part, parse_mcq
 
 OPTS = [{"text": t, "accepted_by": [c]} for t, c in
         [("المنسف", "JO"), ("الكشري", "EG"), ("الكبسة", "SA"), ("الكسكس", "MA"), ("السمك المسكوف", "IQ")]]

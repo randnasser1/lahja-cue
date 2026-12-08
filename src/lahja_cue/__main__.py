@@ -1,4 +1,4 @@
-"""CLI: python -m arabculture_eval {validate,build,run,report} ..."""
+"""CLI: python -m lahja_cue {validate,build,run,report} ..."""
 from __future__ import annotations
 
 import argparse
@@ -14,7 +14,7 @@ def main(argv: list[str] | None = None) -> int:
         except (AttributeError, ValueError):
             pass
 
-    ap = argparse.ArgumentParser(prog="arabculture_eval")
+    ap = argparse.ArgumentParser(prog="lahja_cue")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     v = sub.add_parser("validate", help="check a concepts file against the dataset rules")

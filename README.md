@@ -1,4 +1,6 @@
-# arabculture-eval *(working name)*
+# lahja-cue
+
+*lahja* (لهجة) is Arabic for "dialect".
 
 **Does an Arabic dialect work as a cultural cue for LLMs?**
 
@@ -32,7 +34,7 @@ data/
   schema/concept.schema.json
 annotation/              spreadsheet templates for annotators
 configs/                 one TOML file per experiment
-src/arabculture_eval/    harness (standard library only, Python ≥ 3.10)
+src/lahja_cue/    harness (standard library only, Python ≥ 3.10)
 tests/
 ```
 
@@ -43,16 +45,16 @@ py -3.11 -m venv .venv && .venv\Scripts\activate      # Windows; use python3 / s
 pip install -e ".[dev]"
 pytest -q
 
-python -m arabculture_eval validate data/pilot/concepts.json --quiet
-python -m arabculture_eval build configs/pilot_ollama.toml     # counts prompts, shows examples
+python -m lahja_cue validate data/pilot/concepts.json --quiet
+python -m lahja_cue build configs/pilot_ollama.toml     # counts prompts, shows examples
 ollama pull qwen2.5:3b
-python -m arabculture_eval run configs/pilot_ollama.toml       # 566 prompts, ~2.5 h on a 16 GB CPU laptop
+python -m lahja_cue run configs/pilot_ollama.toml       # 566 prompts, ~2.5 h on a 16 GB CPU laptop
 ```
 
 Outputs go to `results/<run>/<model>/` (git-ignored): `responses.jsonl` (raw), `scored.jsonl`, `metrics.json`, `report.md`, plus `results/<run>/summary.md`. A run that stops resumes where it left off. If a prompt's wording has changed since its response was saved, the old response is moved to `responses.stale.jsonl` and the prompt is asked again. To change the scoring rules or aliases and re-score without calling any model:
 
 ```bash
-python -m arabculture_eval report results/pilot-ollama
+python -m lahja_cue report results/pilot-ollama
 ```
 
 ## Free GPU (Kaggle / Colab)
@@ -60,10 +62,10 @@ python -m arabculture_eval report results/pilot-ollama
 In a Kaggle notebook (GPU T4 x2, internet on; add `HF_TOKEN` as a secret for gated models):
 
 ```python
-!git clone https://github.com/<you>/arabculture-eval.git
-%cd arabculture-eval
+!git clone https://github.com/randnasser1/lahja-cue.git
+%cd lahja-cue
 !pip install -q -e ".[hf]"
-!python -m arabculture_eval run configs/kaggle_open_models.toml --only allam-7b qwen2.5-7b
+!python -m lahja_cue run configs/kaggle_open_models.toml --only allam-7b qwen2.5-7b
 ```
 
 Download `results/` before the session ends. Rerunning the same command resumes.

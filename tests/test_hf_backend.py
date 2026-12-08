@@ -15,7 +15,7 @@ TINY = "HuggingFaceTB/SmolLM2-135M-Instruct"
 
 
 def test_hf_backend_batches_and_trims():
-    from arabculture_eval.backends.hf import HFBackend
+    from lahja_cue.backends.hf import HFBackend
 
     b = HFBackend(TINY, load_in_4bit=False, batch_size=3)
     reqs = [("Reply with one letter only.", "Pick one:\nA. tea\nB. coffee", 4),

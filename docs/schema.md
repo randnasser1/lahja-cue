@@ -1,6 +1,6 @@
 # Data schema
 
-The source of truth is a JSON list of **concepts** (for example [`data/pilot/concepts.json`](../data/pilot/concepts.json)). The formal schema is [`data/schema/concept.schema.json`](../data/schema/concept.schema.json). `python -m arabculture_eval validate <file>` checks the structure plus the rules that JSON Schema can't express (leaks, answer-in-question, option consistency).
+The source of truth is a JSON list of **concepts** (for example [`data/pilot/concepts.json`](../data/pilot/concepts.json)). The formal schema is [`data/schema/concept.schema.json`](../data/schema/concept.schema.json). `python -m lahja_cue validate <file>` checks the structure plus the rules that JSON Schema can't express (leaks, answer-in-question, option consistency).
 
 ## Concepts and items
 

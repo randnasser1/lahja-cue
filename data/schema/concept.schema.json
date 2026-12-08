@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/REPLACE_ME/arabculture-eval/data/schema/concept.schema.json",
+  "$id": "https://raw.githubusercontent.com/randnasser1/lahja-cue/main/data/schema/concept.schema.json",
   "title": "Concept",
   "description": "One culturally variable question. An item is (concept, target country). See docs/schema.md.",
   "type": "object",

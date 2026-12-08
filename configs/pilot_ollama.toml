@@ -1,6 +1,6 @@
-# Pilot on the laptop: 30 items x all conditions, qwen2.5:3b in Ollama (CPU, ~30 min).
-#   python -m arabculture_eval build configs/pilot_ollama.toml   # count prompts, show examples
-#   python -m arabculture_eval run   configs/pilot_ollama.toml
+# Pilot on the laptop: 30 items x all conditions, qwen2.5:3b in Ollama (CPU, ~2.5 h).
+#   python -m lahja_cue build configs/pilot_ollama.toml   # count prompts, show examples
+#   python -m lahja_cue run   configs/pilot_ollama.toml
 
 run_name = "pilot-ollama"
 data = "data/pilot/concepts.json"

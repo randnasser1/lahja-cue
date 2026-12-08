@@ -138,7 +138,7 @@ def run(config_path: str | Path, max_prompts: int | None = None, dry_run: bool =
         print("Data has errors; fix them first:\n  " + "\n  ".join(errors), file=sys.stderr)
         raise SystemExit(1)
     if warnings:
-        print(f"[data] {len(warnings)} warnings (see `python -m arabculture_eval validate {cfg.data}`)")
+        print(f"[data] {len(warnings)} warnings (see `python -m lahja_cue validate {cfg.data}`)")
     prompts = build_prompts(concepts, countries, cfg.build)
     if max_prompts:
         prompts = prompts[:max_prompts]
